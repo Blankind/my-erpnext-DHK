@@ -2,24 +2,23 @@
 
 /**
  * @fileOverview A flow to update item prices in bulk for DHK ERP.
- * It maps specific file headers (99, 88, 89) to specific ERP Price Lists (Grosir, 88, LM 88).
+ * It maps specific file headers (99, 88, 89, 90) to specific ERP Price Lists (Grosir, 88, LM 88, BG 88).
+ * Mapping lives in '@/lib/price-lists'.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { updateItemPrice as updateErpItemPrice, doesDocExist } from '@/services/erpnext-service';
+import { PRICE_LIST_BY_HEADER } from '@/lib/price-lists';
 
-const PRICE_LIST_MAP: Record<string, string> = {
-  "99": "Grosir",
-  "88": "88",
-  "89": "LM 88"
-};
+const PRICE_LIST_MAP: Record<string, string> = PRICE_LIST_BY_HEADER;
 
 const PriceUpdateRecordSchema = z.object({
   item_code: z.string(),
   "99": z.number().optional(),
   "88": z.number().optional(),
   "89": z.number().optional(),
+  "90": z.number().optional(),
 });
 
 const UpdateItemPriceInputSchema = z.object({
@@ -38,6 +37,7 @@ const ResultRecordSchema = z.object({
     "Grosir": z.number().optional(),
     "88": z.number().optional(),
     "LM 88": z.number().optional(),
+    "BG 88": z.number().optional(),
     statusDHK: StatusEnum,
     logDHK: z.string().optional(),
 });
@@ -107,6 +107,7 @@ const updateItemPriceFlow = ai.defineFlow(
             "Grosir": record["99"],
             "88": record["88"],
             "LM 88": record["89"],
+            "BG 88": record["90"],
             statusDHK: dhk.status,
             logDHK: dhk.log,
         };

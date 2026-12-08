@@ -45,6 +45,7 @@ export interface PriceUpdateRecord {
   "Grosir": number;
   "88": number;
   "LM 88": number;
+  "BG 88"?: number;
   statusDHK?: PriceUpdateStatus;
   logDHK?: string;
 }

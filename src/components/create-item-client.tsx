@@ -25,6 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ScrollArea } from './ui/scroll-area';
 import { Switch } from './ui/switch';
 import { Checkbox } from './ui/checkbox';
+import { PRICE_LISTS, PRICE_LIST_HEADERS } from '@/lib/price-lists';
 
 const defaultSettings: Settings = {
   DHK: { 
@@ -34,7 +35,7 @@ const defaultSettings: Settings = {
   }
 };
 
-const REQUIRED_FILE_HEADERS = ['item_code', 'item_name', 'item_group', 'uom', 'is_sales_item', 'description', 'weight', '99', '88', '89'];
+const REQUIRED_FILE_HEADERS = ['item_code', 'item_name', 'item_group', 'uom', 'is_sales_item', 'description', 'weight', ...PRICE_LIST_HEADERS];
 
 const priceSchema = z.object({
   price_list: z.string().min(1, 'Price list name is required.'),
@@ -95,11 +96,7 @@ export default function CreateItemClient() {
       weight_per_unit: 0,
       is_sales_item: false,
       set_prices: true,
-      prices: [
-        { price_list: 'Grosir', rate: 0 },
-        { price_list: '88', rate: 0 },
-        { price_list: 'LM 88', rate: 0 },
-      ],
+      prices: PRICE_LISTS.map((p) => ({ price_list: p.name as string, rate: 0 })),
     },
   });
 
@@ -140,10 +137,10 @@ export default function CreateItemClient() {
 
   const handleFileUploaded = (data: any[]) => {
       const records = data.map((row): BatchItem => {
-        const prices = [];
-        if (typeof row['99'] === 'number') prices.push({ price_list: 'Grosir', rate: row['99'] });
-        if (typeof row['88'] === 'number') prices.push({ price_list: '88', rate: row['88'] });
-        if (typeof row['89'] === 'number') prices.push({ price_list: 'LM 88', rate: row['89'] });
+        const prices: { price_list: string; rate: number }[] = [];
+        for (const { header, name } of PRICE_LISTS) {
+          if (typeof row[header] === 'number') prices.push({ price_list: name, rate: row[header] });
+        }
 
         return {
             item_code: String(row.item_code || ''),

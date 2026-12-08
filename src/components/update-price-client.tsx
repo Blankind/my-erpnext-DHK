@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { updateItemPrice } from '@/ai/flows/update-item-price-flow';
 import { ScrollArea } from './ui/scroll-area';
+import { PRICE_LIST_NAMES, PRICE_LIST_HEADERS } from '@/lib/price-lists';
 
 const defaultSettings: Settings = {
   DHK: { 
@@ -21,8 +22,8 @@ const defaultSettings: Settings = {
   },
 };
 
-const DISPLAY_PRICE_LISTS: (keyof Omit<PriceUpdateRecord, 'id' | 'item_code' | 'statusDHK' | 'logDHK'>)[] = ["Grosir", "88", "LM 88"];
-const REQUIRED_FILE_HEADERS = ['item_code', '99', '88', '89'];
+const DISPLAY_PRICE_LISTS = PRICE_LIST_NAMES as (keyof Omit<PriceUpdateRecord, 'id' | 'item_code' | 'statusDHK' | 'logDHK'>)[];
+const REQUIRED_FILE_HEADERS = ['item_code', ...PRICE_LIST_HEADERS];
 
 const parsePrice = (price: any): number | undefined => {
   if (price === undefined || price === null || price === '') return undefined;
@@ -57,6 +58,7 @@ export default function UpdatePriceClient() {
         "Grosir": parsePrice(row['99']),
         "88": parsePrice(row['88']),
         "LM 88": parsePrice(row['89']),
+        "BG 88": parsePrice(row['90']),
         statusDHK: 'Pending',
         logDHK: '',
       }));
@@ -75,6 +77,7 @@ export default function UpdatePriceClient() {
           "99": rest["Grosir"],
           "88": rest["88"],
           "89": rest["LM 88"],
+          "90": rest["BG 88"],
       }));
       
       const result = await updateItemPrice({ records: recordsToProcess, settings });
@@ -105,7 +108,7 @@ export default function UpdatePriceClient() {
         <Card>
           <CardHeader>
             <CardTitle>Bulk Price Update</CardTitle>
-            <CardDescription>Upload Excel with `item_code`, `99` (Grosir), `88`, and `89` (LM 88).</CardDescription>
+            <CardDescription>Upload Excel with `item_code`, `99` (Grosir), `88`, `89` (LM 88), and `90` (BG 88).</CardDescription>
           </CardHeader>
           <CardContent className="flex gap-4">
              <FileUploader onFileUploaded={handleFileUploaded} isProcessing={isProcessing} requiredHeaders={REQUIRED_FILE_HEADERS} />

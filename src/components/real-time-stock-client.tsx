@@ -12,6 +12,7 @@ import { getRealTimeStock, GetRealTimeStockOutput, searchItems } from '@/ai/flow
 import { Badge } from '@/components/ui/badge';
 import { Command, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { useDebounce } from 'use-debounce';
+import { PRICE_LIST_NAMES } from '@/lib/price-lists';
 
 const defaultSettings: Settings = {
   DHK: {
@@ -28,7 +29,7 @@ const defaultSettings: Settings = {
 
 const DHK_WAREHOUSE_ORDER = ["KREMBUNG - PD", "LINGTIM - PD", "LAMONGAN - PD", "BANGIL - PD", "KOMBES - PD", "Transit - PD"];
 const TOKO88_WAREHOUSE_ORDER = ["Stores - T", "LINGTIM - T", "LAMONGAN - T", "BANGIL - T", "KOMBES - T", "Transit - T"];
-const PRICE_LIST_ORDER = ["Grosir", "88", "LM 88"];
+const PRICE_LIST_ORDER = PRICE_LIST_NAMES;
 
 const getStandardizedData = (data: any[], order: string[], keyField: string, valueField: string) => {
   const dataMap = new Map(data.map(item => [item[keyField], item[valueField]]));

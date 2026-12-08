@@ -6,6 +6,7 @@
  */
 
 import type { ERPConfig, ItemPayload } from '@/lib/types';
+import { PRICE_LIST_NAMES } from '@/lib/price-lists';
 
 interface FrappeCallArgs {
   cmd: string;
@@ -411,7 +412,7 @@ export async function getFilteredItemPrices(config: ERPConfig, itemCode: string)
                 limit_page_length: 100,
             }
         });
-        const allowedLists = ["Grosir", "88", "LM 88"];
+        const allowedLists = PRICE_LIST_NAMES;
         return allPrices.filter((p: any) => allowedLists.includes(p.price_list));
     } catch (error) {
         console.error(`Error fetching item prices in ${config.url}`, error);
